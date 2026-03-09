@@ -1,0 +1,442 @@
+{
+    "updatedAt": "2026-03-09T17:05:52.095Z",
+    "createdAt": "2026-02-26T18:37:55.400Z",
+    "id": "rYoAOEWzlhf5B9FZ",
+    "name": "insta Reel publish",
+    "description": null,
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+        {
+            "parameters": {
+                "content": "## 🎬 Automated Instagram Reel Generator\n\n### 📖 HOW IT WORKS\n\n**Flow Overview:**\n1. **Schedule Trigger** - Runs daily at 9 AM (customizable)\n2. **Workflow Configuration** - Defines video topic, caption, and aspect ratio\n3. **Generate Video Prompt** - Gemini AI creates detailed visual prompt for video generation\n4. **Generate Video with Veo** - Google Veo generates the actual video from prompt\n5. **Publish to Instagram** - Posts the reel directly to your Instagram account\n\n**Processing Time:** 2-5 minutes per video (Veo generation)\n\n---\n\n### ⚙️ SETUP GUIDE\n\n**Step 1: Google Gemini Credentials**\n- Get API key: https://ai.google.dev/\n- Add credentials to both \"Generate Video Prompt\" and \"Generate Video with Veo\" nodes\n- Select model: gemini-2.0-flash recommended for prompt generation\n- Select Veo model for video generation\n\n**Step 2: Instagram Credentials**\n- Requires Facebook Graph API access token\n- Needed permissions: instagram_content_publish, pages_read_engagement\n- Get started: https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/get-started\n- Add credentials to \"Publish to Instagram\" node\n\n**Step 3: Configure Content**\n- Edit \"Workflow Configuration\" node\n- Set **videoTopic**: Your content theme (e.g., \"daily motivation\", \"tech tips\")\n- Set **caption**: Instagram caption with hashtags\n- Set **aspectRatio**: 9:16 for Reels (default)\n\n**Step 4: Adjust Schedule**\n- Edit \"Schedule Reel Posting\" trigger\n- Change time/frequency as needed\n- Consider API rate limits (don't post too frequently)\n\n**Step 5: Test Before Activating**\n- Click \"Test workflow\" to run manually\n- Verify credentials work\n- Check video quality and Instagram post\n- Activate workflow when ready\n\n---\n\n\n### ⚠️ IMPORTANT NOTES\n\n- Check Google Gemini API quotas and pricing\n- Instagram has daily posting limits\n- Ensure workflow timeout > 5 minutes for video generation\n- Test thoroughly before scheduling\n\nDocs: https://docs.n8n.io/",
+                "height": 1376,
+                "width": 520,
+                "color": 4
+            },
+            "id": "646164a1-78c2-4b51-bedb-5f9d5a17cfd6",
+            "name": "📋 Setup Guide & How It Works",
+            "type": "n8n-nodes-base.stickyNote",
+            "position": [
+                368,
+                240
+            ],
+            "typeVersion": 1
+        },
+        {
+            "parameters": {
+                "resource": "reels",
+                "node": "17841448487437248",
+                "graphApiVersion": "v25.0",
+                "videoUrl": "={{ $('HTTP Request').item.json.url.replace('www.dropbox.com', 'dl.dropboxusercontent.com').replace('?dl=0', '') }}",
+                "caption": "={{ $('Code in JavaScript').item.json.daily_caption }}{{ $('Code in JavaScript').item.json.hashtags[0] }}{{ $('Code in JavaScript').item.json.hashtags[1] }}{{ $('Code in JavaScript').item.json.hashtags[2] }}{{ $('Code in JavaScript').item.json.hashtags[3] }}{{ $('Code in JavaScript').item.json.hashtags[4] }}",
+                "additionalFields": {}
+            },
+            "id": "c8cd9db7-2cdf-4512-855f-ed28d6b76eda",
+            "name": "Publish to Instagram",
+            "type": "@mookielianhd/n8n-nodes-instagram.instagram",
+            "position": [
+                2656,
+                672
+            ],
+            "typeVersion": 1,
+            "credentials": {
+                "instagramApi": {
+                    "id": "hIjbA9AlUiILJd7F",
+                    "name": "Instagram account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "resource": "video",
+                "modelId": {
+                    "__rl": true,
+                    "value": "models/veo-3.1-generate-preview",
+                    "mode": "list",
+                    "cachedResultName": "models/veo-3.1-generate-preview"
+                },
+                "prompt": "={{ $json.content.parts[0].text }}",
+                "options": {
+                    "aspectRatio": "={{ $('Workflow Configuration').item.json.aspectRatio }}"
+                }
+            },
+            "id": "daf8aa14-018a-4956-8035-516c49b5e1a9",
+            "name": "Generate Video with Veo",
+            "type": "@n8n/n8n-nodes-langchain.googleGemini",
+            "position": [
+                1808,
+                672
+            ],
+            "typeVersion": 1.1,
+            "credentials": {
+                "googlePalmApi": {
+                    "id": "5EO8xN3GaqcboQJ0",
+                    "name": "Google Gemini(PaLM) Api account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "modelId": {
+                    "__rl": true,
+                    "value": "models/gemini-2.5-flash",
+                    "mode": "list",
+                    "cachedResultName": "models/gemini-2.5-flash"
+                },
+                "messages": {
+                    "values": [
+                        {
+                            "content": "={{ $json.refined_video_prompt }}"
+                        }
+                    ]
+                },
+                "builtInTools": {},
+                "options": {}
+            },
+            "id": "811cbf4b-04fd-46b3-b447-333dd082f50e",
+            "name": "Generate Video Prompt",
+            "type": "@n8n/n8n-nodes-langchain.googleGemini",
+            "position": [
+                1456,
+                672
+            ],
+            "typeVersion": 1.1,
+            "credentials": {
+                "googlePalmApi": {
+                    "id": "5EO8xN3GaqcboQJ0",
+                    "name": "Google Gemini(PaLM) Api account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "id-1",
+                            "name": "videoTopic",
+                            "type": "string",
+                            "value": "=random cute puppies breed, random action or movement, random soft music audio as background"
+                        },
+                        {
+                            "id": "id-3",
+                            "name": "aspectRatio",
+                            "type": "string",
+                            "value": "9:16"
+                        },
+                        {
+                            "id": "e276ee95-0190-47c5-a895-6cfd4ab284b5",
+                            "name": "resolution",
+                            "value": "1080p",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "id": "78a18cfd-ddb3-4e3e-918b-d054540e6a84",
+            "name": "Workflow Configuration",
+            "type": "n8n-nodes-base.set",
+            "position": [
+                1232,
+                672
+            ],
+            "typeVersion": 3.4
+        },
+        {
+            "parameters": {
+                "rule": {
+                    "interval": [
+                        {
+                            "triggerAtHour": 9
+                        }
+                    ]
+                }
+            },
+            "id": "13b60faa-76f3-4187-bb4f-31b0d35aa67e",
+            "name": "Schedule Reel Posting",
+            "type": "n8n-nodes-base.scheduleTrigger",
+            "position": [
+                1008,
+                672
+            ],
+            "typeVersion": 1.3
+        },
+        {
+            "parameters": {
+                "authentication": "oAuth2",
+                "path": "=/Apps/n8n IG Video Uploader/{{ $json.fileName }}",
+                "binaryData": true
+            },
+            "type": "n8n-nodes-base.dropbox",
+            "typeVersion": 1,
+            "position": [
+                2000,
+                672
+            ],
+            "id": "06bfefa0-35f2-4a07-beab-a8c05c80b25b",
+            "name": "Upload a file",
+            "credentials": {
+                "dropboxOAuth2Api": {
+                    "id": "NzOTQ5aaDTkPXv3n",
+                    "name": "Dropbox account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "method": "POST",
+                "url": "https://api.dropboxapi.com/2/sharing/create_shared_link_with_settings",
+                "authentication": "genericCredentialType",
+                "genericAuthType": "oAuth2Api",
+                "sendBody": true,
+                "specifyBody": "json",
+                "jsonBody": "{\n    \"path\": \"/Apps/n8n IG Video Uploader/video.mp4\",\n    \"settings\": {\n        \"access\": \"viewer\",\n        \"allow_download\": true,\n        \"audience\": \"public\",\n        \"requested_visibility\": \"public\"\n    }\n}",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.4,
+            "position": [
+                2432,
+                672
+            ],
+            "id": "302b968e-80f3-42a0-ba4b-cb19f96e6ab7",
+            "name": "HTTP Request",
+            "credentials": {
+                "dropboxOAuth2Api": {
+                    "id": "NzOTQ5aaDTkPXv3n",
+                    "name": "Dropbox account"
+                },
+                "oAuth2Api": {
+                    "id": "AzDl5XVh8oFpvItH",
+                    "name": "Unnamed credential 2"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "authentication": "oAuth2",
+                "operation": "delete",
+                "path": "=/Apps/n8n IG Video Uploader/{{ $('Generate Video with Veo').item.json.fileName }}"
+            },
+            "type": "n8n-nodes-base.dropbox",
+            "typeVersion": 1,
+            "position": [
+                2832,
+                672
+            ],
+            "id": "dce1d835-ed84-4280-8601-b37127c7dc77",
+            "name": "Delete a file",
+            "credentials": {
+                "dropboxOAuth2Api": {
+                    "id": "NzOTQ5aaDTkPXv3n",
+                    "name": "Dropbox account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "modelId": {
+                    "__rl": true,
+                    "value": "models/gemini-2.5-flash",
+                    "mode": "list",
+                    "cachedResultName": "models/gemini-2.5-flash"
+                },
+                "messages": {
+                    "values": [
+                        {
+                            "content": "=\"Act as a viral content creator. Generate a unique Instagram Reel idea for a puppy video based on these constraints: {{ $json.videoTopic }} with {{ $json.aspectRatio }} aspect ratio and {{ $json.resolution }} resolution\n\nReturn ONLY a JSON object with these keys:\n\nrefined_video_prompt: A detailed visual description for AI video generation.\n\ndaily_caption: An engaging caption with emojis.\n\nhashtags: 5 relevant tags.\n\nMake sure the idea is creative and different from a standard video."
+                        }
+                    ]
+                },
+                "jsonOutput": true,
+                "builtInTools": {},
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.googleGemini",
+            "typeVersion": 1.1,
+            "position": [
+                1040,
+                896
+            ],
+            "id": "8dc6a8d9-7b7a-488f-a859-2cda3323f1fd",
+            "name": "Message a model",
+            "credentials": {
+                "googlePalmApi": {
+                    "id": "5EO8xN3GaqcboQJ0",
+                    "name": "Google Gemini(PaLM) Api account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "jsCode": "// Ensure we are grabbing the correct 'text' field from Gemini\nconst inputData = $input.first().json;\nconst text = $input.first().json.content.parts[0].text\nif (!text) {\n  throw new Error(\"Gemini returned an empty response. Check your API connection.\");\n}\n\n// Clean and Parse\nconst cleanedText = text.replace(/```json/g, \"\").replace(/```/g, \"\").trim();\nconst parsed = JSON.parse(cleanedText);\n\nreturn [{ json: parsed }];"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                1312,
+                896
+            ],
+            "id": "84d7107a-e858-4b88-8b03-d97fe5b32009",
+            "name": "Code in JavaScript"
+        }
+    ],
+    "connections": {
+        "Generate Video with Veo": {
+            "main": [
+                [
+                    {
+                        "node": "Upload a file",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Generate Video Prompt": {
+            "main": [
+                [
+                    {
+                        "node": "Generate Video with Veo",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Workflow Configuration": {
+            "main": [
+                [
+                    {
+                        "node": "Message a model",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Schedule Reel Posting": {
+            "main": [
+                [
+                    {
+                        "node": "Workflow Configuration",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Upload a file": {
+            "main": [
+                [
+                    {
+                        "node": "HTTP Request",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "HTTP Request": {
+            "main": [
+                [
+                    {
+                        "node": "Publish to Instagram",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Publish to Instagram": {
+            "main": [
+                [
+                    {
+                        "node": "Delete a file",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Message a model": {
+            "main": [
+                [
+                    {
+                        "node": "Code in JavaScript",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Code in JavaScript": {
+            "main": [
+                [
+                    {
+                        "node": "Generate Video Prompt",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate",
+        "availableInMCP": false
+    },
+    "staticData": {
+        "node:Schedule Reel Posting": {
+            "recurrenceRules": []
+        }
+    },
+    "meta": {
+        "templateId": "13149",
+        "templateCredsSetupCompleted": true
+    },
+    "pinData": {},
+    "versionId": "75b16b3d-9c7f-4283-bd23-e2597df95dbf",
+    "activeVersionId": null,
+    "versionCounter": 221,
+    "triggerCount": 1,
+    "shared": [
+        {
+            "updatedAt": "2026-02-26T18:37:55.401Z",
+            "createdAt": "2026-02-26T18:37:55.401Z",
+            "role": "workflow:owner",
+            "workflowId": "rYoAOEWzlhf5B9FZ",
+            "projectId": "lGFgol45toBqqAQZ",
+            "project": {
+                "updatedAt": "2026-02-26T16:23:33.666Z",
+                "createdAt": "2026-02-26T16:22:37.236Z",
+                "id": "lGFgol45toBqqAQZ",
+                "name": "Derek Chung <derek987987@hotmail.com>",
+                "type": "personal",
+                "icon": null,
+                "description": null,
+                "creatorId": "c14753dc-9676-433f-8a94-f1da19fe5ba0"
+            }
+        }
+    ],
+    "tags": [],
+    "parentFolder": null,
+    "activeVersion": null,
+    "scopes": [
+        "workflow:create",
+        "workflow:delete",
+        "workflow:execute",
+        "workflow:execute-chat",
+        "workflow:list",
+        "workflow:move",
+        "workflow:publish",
+        "workflow:read",
+        "workflow:share",
+        "workflow:unpublish",
+        "workflow:update"
+    ],
+    "checksum": "1ee99796e79a0c107b341f4471821216c2ec3ce34b47b8070f8f587041c79a3d"
+}
